@@ -1,0 +1,254 @@
+CREATE DATABASE Business_Analysis;
+USE Business_Analysis;
+CREATE TABLE Customers (
+    Customer_ID INT PRIMARY KEY,
+    Customer_Name VARCHAR(50),
+    City VARCHAR(50)
+);
+CREATE TABLE Products (
+    Product_ID INT PRIMARY KEY,
+    Product_Name VARCHAR(50),
+    Price DECIMAL(10,2)
+);
+CREATE TABLE Orders (
+    Order_ID INT PRIMARY KEY,
+    Customer_ID INT,
+    Product_ID INT,
+    Quantity INT,
+    FOREIGN KEY (Customer_ID)
+        REFERENCES Customers(Customer_ID),
+    FOREIGN KEY (Product_ID)
+        REFERENCES Products(Product_ID)
+);
+INSERT INTO Customers VALUES
+(1, 'Arun', 'Chennai'),
+(2, 'Priya', 'Coimbatore'),
+(3, 'Rahul', 'Madurai'),
+(4, 'Divya', 'Chennai'),
+(5, 'Karthik', 'Salem');
+INSERT INTO Products VALUES
+(101, 'Laptop', 45000),
+(102, 'Mouse', 500),
+(103, 'Keyboard', 1200),
+(104, 'Monitor', 12000),
+(105, 'Printer', 8500);
+INSERT INTO Orders VALUES
+(1001, 1, 101, 1),
+(1002, 2, 102, 2),
+(1003, 3, 103, 1),
+(1004, 4, 104, 2),
+(1005, 5, 105, 1),
+(1006, 1, 102, 3),
+(1007, 2, 101, 1),
+(1008, 3, 104, 1);
+SELECT * FROM Customers;
+SELECT * FROM Products;
+SELECT * FROM Orders;
+SELECT * FROM Customers
+WHERE City = 'Chennai';
+SELECT * FROM Products
+WHERE Price > 5000;
+SELECT Customer_Name, City
+FROM Customers;
+SELECT * FROM Products
+ORDER BY Price DESC;
+SELECT * FROM Customers
+ORDER BY Customer_Name ASC;
+SELECT * FROM Orders
+WHERE Quantity > 1;
+SELECT * FROM Orders
+ORDER BY Quantity DESC;
+SELECT COUNT(*) AS Total_Customers
+FROM Customers;
+SELECT COUNT(*) AS Total_Products
+FROM Products;
+SELECT COUNT(*) AS Total_Orders
+FROM Orders;
+SELECT SUM(Price) AS Total_Product_Value
+FROM Products;
+SELECT AVG(Price) AS Average_Product_Price
+FROM Products;
+SELECT MAX(Price) AS Highest_Product_Price
+FROM Products;
+SELECT MIN(Price) AS Lowest_Product_Price
+FROM Products;
+SELECT SUM(Quantity) AS Total_Quantity_Sold
+FROM Orders;
+SELECT City, COUNT(*) AS Number_Of_Customers
+FROM Customers
+GROUP BY City;
+SELECT Product_ID, SUM(Quantity) AS Total_Quantity
+FROM Orders
+GROUP BY Product_ID;
+SELECT Customer_ID, COUNT(*) AS Number_Of_Orders
+FROM Orders
+GROUP BY Customer_ID;
+SELECT SUM(O.Quantity * P.Price) AS Total_Sales
+FROM Orders O
+JOIN Products P
+ON O.Product_ID = P.Product_ID;
+
+-- 13. Calculate sales amount for each product
+SELECT P.Product_Name,
+       SUM(O.Quantity * P.Price) AS Total_Sales
+FROM Orders O
+JOIN Products P
+ON O.Product_ID = P.Product_ID
+GROUP BY P.Product_ID, P.Product_Name;
+SELECT Product_ID, SUM(Quantity) AS Total_Quantity
+FROM Orders
+GROUP BY Product_ID
+HAVING SUM(Quantity) > 1;
+SELECT
+    Customers.Customer_ID,
+    Customers.Customer_Name,
+    Orders.Order_ID,
+    Orders.Quantity
+FROM Customers
+INNER JOIN Orders
+    ON Customers.Customer_ID = Orders.Customer_ID;
+SELECT
+    Products.Product_Name,
+    Products.Price,
+    Orders.Order_ID,
+    Orders.Quantity
+FROM Products
+INNER JOIN Orders
+    ON Products.Product_ID = Orders.Product_ID;
+SELECT
+    Orders.Order_ID,
+    Customers.Customer_Name,
+    Products.Product_Name,
+    Products.Price,
+    Orders.Quantity
+FROM Orders
+INNER JOIN Customers
+    ON Orders.Customer_ID = Customers.Customer_ID
+INNER JOIN Products
+    ON Orders.Product_ID = Products.Product_ID;
+SELECT
+    Orders.Order_ID,
+    Customers.Customer_Name,
+    Products.Product_Name,
+    Orders.Quantity,
+    Products.Price,
+    (Orders.Quantity * Products.Price) AS Total_Amount
+FROM Orders
+INNER JOIN Customers
+    ON Orders.Customer_ID = Customers.Customer_ID
+INNER JOIN Products
+    ON Orders.Product_ID = Products.Product_ID;
+SELECT
+    Customers.Customer_Name,
+    Orders.Order_ID
+FROM Customers
+LEFT JOIN Orders
+    ON Customers.Customer_ID = Orders.Customer_ID;
+SELECT
+    Products.Product_Name,
+    Orders.Order_ID
+FROM Orders
+RIGHT JOIN Products
+    ON Orders.Product_ID = Products.Product_ID;
+SELECT
+    Customers.Customer_Name,
+    SUM(Orders.Quantity * Products.Price) AS Total_Sales
+FROM Customers
+INNER JOIN Orders
+    ON Customers.Customer_ID = Orders.Customer_ID
+INNER JOIN Products
+    ON Orders.Product_ID = Products.Product_ID
+GROUP BY
+    Customers.Customer_ID,
+    Customers.Customer_Name;
+SELECT
+    Customers.Customer_Name,
+    SUM(Orders.Quantity) AS Total_Quantity
+FROM Customers
+INNER JOIN Orders
+    ON Customers.Customer_ID = Orders.Customer_ID
+GROUP BY
+    Customers.Customer_ID,
+    Customers.Customer_Name;
+SELECT
+    Orders.Order_ID,
+    Products.Product_Name,
+    (Orders.Quantity * Products.Price) AS Total_Amount
+FROM Orders
+INNER JOIN Products
+    ON Orders.Product_ID = Products.Product_ID
+ORDER BY Total_Amount DESC
+LIMIT 1;
+SELECT
+    Customers.Customer_Name,
+    Customers.City,
+    Products.Product_Name,
+    Orders.Quantity,
+    Products.Price,
+    (Orders.Quantity * Products.Price) AS Total_Amount
+FROM Orders
+INNER JOIN Customers
+    ON Orders.Customer_ID = Customers.Customer_ID
+INNER JOIN Products
+    ON Orders.Product_ID = Products.Product_ID
+ORDER BY Total_Amount DESC;
+SELECT
+    SUM(Orders.Quantity * Products.Price) AS Total_Sales
+FROM Orders
+INNER JOIN Products
+    ON Orders.Product_ID = Products.Product_ID;
+SELECT
+    Products.Product_Name,
+    SUM(Orders.Quantity) AS Total_Quantity,
+    SUM(Orders.Quantity * Products.Price) AS Total_Sales
+FROM Orders
+INNER JOIN Products
+    ON Orders.Product_ID = Products.Product_ID
+GROUP BY
+    Products.Product_ID,
+    Products.Product_Name;
+SELECT
+    Products.Product_Name,
+    SUM(Orders.Quantity) AS Total_Quantity
+FROM Orders
+INNER JOIN Products
+    ON Orders.Product_ID = Products.Product_ID
+GROUP BY
+    Products.Product_ID,
+    Products.Product_Name
+ORDER BY Total_Quantity DESC
+LIMIT 1;
+SELECT
+    Customers.Customer_Name,
+    SUM(Orders.Quantity * Products.Price) AS Total_Sales
+FROM Customers
+INNER JOIN Orders
+    ON Customers.Customer_ID = Orders.Customer_ID
+INNER JOIN Products
+    ON Orders.Product_ID = Products.Product_ID
+GROUP BY
+    Customers.Customer_ID,
+    Customers.Customer_Name
+ORDER BY Total_Sales DESC
+LIMIT 1;
+SELECT
+    Customers.City,
+    SUM(Orders.Quantity * Products.Price) AS Total_Sales
+FROM Customers
+INNER JOIN Orders
+    ON Customers.Customer_ID = Orders.Customer_ID
+INNER JOIN Products
+    ON Orders.Product_ID = Products.Product_ID
+GROUP BY Customers.City
+ORDER BY Total_Sales DESC;
+SELECT
+    AVG(Order_Total) AS Average_Order_Value
+FROM (
+    SELECT
+        Orders.Order_ID,
+        SUM(Orders.Quantity * Products.Price) AS Order_Total
+    FROM Orders
+    INNER JOIN Products
+        ON Orders.Product_ID = Products.Product_ID
+    GROUP BY Orders.Order_ID
+) AS Order_Summary;
