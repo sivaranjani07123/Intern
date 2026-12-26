@@ -1,254 +1,210 @@
 CREATE DATABASE Business_Analysis;
 USE Business_Analysis;
-CREATE TABLE Customers (
-    Customer_ID INT PRIMARY KEY,
-    Customer_Name VARCHAR(50),
-    City VARCHAR(50)
-);
-CREATE TABLE Products (
-    Product_ID INT PRIMARY KEY,
-    Product_Name VARCHAR(50),
-    Price DECIMAL(10,2)
-);
-CREATE TABLE Orders (
-    Order_ID INT PRIMARY KEY,
-    Customer_ID INT,
-    Product_ID INT,
-    Quantity INT,
-    FOREIGN KEY (Customer_ID)
-        REFERENCES Customers(Customer_ID),
-    FOREIGN KEY (Product_ID)
-        REFERENCES Products(Product_ID)
-);
+
+CREATE TABLE Customers
+(C_ID INT PRIMARY KEY,
+    C_N VARCHAR(50),
+    City VARCHAR(50));
+
+CREATE TABLE Products
+(P_ID INT PRIMARY KEY,
+    P_N VARCHAR(50),
+    Price DECIMAL(10,2));
+
+CREATE TABLE Orders
+(O_ID INT PRIMARY KEY,
+    C_ID INT,
+    P_ID INT,
+    Q INT,
+    FOREIGN KEY (C_ID) REFERENCES Customers(C_ID),
+    FOREIGN KEY (P_ID) REFERENCES Products(P_ID));
+
 INSERT INTO Customers VALUES
-(1, 'Arun', 'Chennai'),
-(2, 'Priya', 'Coimbatore'),
-(3, 'Rahul', 'Madurai'),
-(4, 'Divya', 'Chennai'),
-(5, 'Karthik', 'Salem');
+(1,'Arun','Chennai'),(2,'Priya','Coimbatore'),(3,'Rahul','Madurai'),(4,'Divya','Chennai'),(5,'Karthik','Salem');
+
 INSERT INTO Products VALUES
-(101, 'Laptop', 45000),
-(102, 'Mouse', 500),
-(103, 'Keyboard', 1200),
-(104, 'Monitor', 12000),
-(105, 'Printer', 8500);
+(101,'Laptop',45000),(102,'Mouse',500),(103,'Keyboard',1200),(104,'Monitor',12000),(105,'Printer',8500);
+
 INSERT INTO Orders VALUES
-(1001, 1, 101, 1),
-(1002, 2, 102, 2),
-(1003, 3, 103, 1),
-(1004, 4, 104, 2),
-(1005, 5, 105, 1),
-(1006, 1, 102, 3),
-(1007, 2, 101, 1),
-(1008, 3, 104, 1);
+(1001,1,101,1),(1002,2,102,2),(1003,3,103,1),(1004,4,104,2),(1005,5,105,1),(1006,1,102,3),(1007,2,101,1),(1008,3,104,1);
+
 SELECT * FROM Customers;
 SELECT * FROM Products;
 SELECT * FROM Orders;
 SELECT * FROM Customers
-WHERE City = 'Chennai';
+WHERE City='Chennai';
 SELECT * FROM Products
-WHERE Price > 5000;
-SELECT Customer_Name, City
+WHERE Price>5000;
+SELECT C_N,City
 FROM Customers;
 SELECT * FROM Products
 ORDER BY Price DESC;
 SELECT * FROM Customers
-ORDER BY Customer_Name ASC;
+ORDER BY C_N ASC;
 SELECT * FROM Orders
-WHERE Quantity > 1;
+WHERE Q>1;
 SELECT * FROM Orders
-ORDER BY Quantity DESC;
-SELECT COUNT(*) AS Total_Customers
+ORDER BY Q DESC;
+
+SELECT COUNT(*) AS C_Total
 FROM Customers;
-SELECT COUNT(*) AS Total_Products
+SELECT COUNT(*) AS P_Total
 FROM Products;
-SELECT COUNT(*) AS Total_Orders
+SELECT COUNT(*) AS O_Total
 FROM Orders;
-SELECT SUM(Price) AS Total_Product_Value
+SELECT SUM(Price) AS P_Total
 FROM Products;
-SELECT AVG(Price) AS Average_Product_Price
+SELECT AVG(Price) AS P_Avg
 FROM Products;
-SELECT MAX(Price) AS Highest_Product_Price
+SELECT MAX(Price) AS P_Max
 FROM Products;
-SELECT MIN(Price) AS Lowest_Product_Price
+SELECT MIN(Price) AS P_Min
 FROM Products;
-SELECT SUM(Quantity) AS Total_Quantity_Sold
+SELECT SUM(Q) AS Q_Total
 FROM Orders;
-SELECT City, COUNT(*) AS Number_Of_Customers
+SELECT City,COUNT(*) AS C_Total
 FROM Customers
 GROUP BY City;
-SELECT Product_ID, SUM(Quantity) AS Total_Quantity
+SELECT P_ID,SUM(Q) AS Q_Total
 FROM Orders
-GROUP BY Product_ID;
-SELECT Customer_ID, COUNT(*) AS Number_Of_Orders
+GROUP BY P_ID;
+SELECT C_ID,COUNT(*) AS O_Total
 FROM Orders
-GROUP BY Customer_ID;
-SELECT SUM(O.Quantity * P.Price) AS Total_Sales
-FROM Orders O
-JOIN Products P
-ON O.Product_ID = P.Product_ID;
+GROUP BY C_ID;
 
--- 13. Calculate sales amount for each product
-SELECT P.Product_Name,
-       SUM(O.Quantity * P.Price) AS Total_Sales
+
+SELECT SUM(O.Q*P.Price) AS S_Total
 FROM Orders O
 JOIN Products P
-ON O.Product_ID = P.Product_ID
-GROUP BY P.Product_ID, P.Product_Name;
-SELECT Product_ID, SUM(Quantity) AS Total_Quantity
+ON O.P_ID=P.P_ID;
+
+SELECT P.P_N,
+SUM(O.Q*P.Price) AS P_Total
+FROM Orders O
+JOIN Products P
+ON O.P_ID=P.P_ID
+GROUP BY P.P_ID,P.P_N;
+
+SELECT P_ID,SUM(Q) AS Q_Total
 FROM Orders
-GROUP BY Product_ID
-HAVING SUM(Quantity) > 1;
-SELECT
-    Customers.Customer_ID,
-    Customers.Customer_Name,
-    Orders.Order_ID,
-    Orders.Quantity
-FROM Customers
-INNER JOIN Orders
-    ON Customers.Customer_ID = Orders.Customer_ID;
-SELECT
-    Products.Product_Name,
-    Products.Price,
-    Orders.Order_ID,
-    Orders.Quantity
-FROM Products
-INNER JOIN Orders
-    ON Products.Product_ID = Orders.Product_ID;
-SELECT
-    Orders.Order_ID,
-    Customers.Customer_Name,
-    Products.Product_Name,
-    Products.Price,
-    Orders.Quantity
-FROM Orders
-INNER JOIN Customers
-    ON Orders.Customer_ID = Customers.Customer_ID
-INNER JOIN Products
-    ON Orders.Product_ID = Products.Product_ID;
-SELECT
-    Orders.Order_ID,
-    Customers.Customer_Name,
-    Products.Product_Name,
-    Orders.Quantity,
-    Products.Price,
-    (Orders.Quantity * Products.Price) AS Total_Amount
-FROM Orders
-INNER JOIN Customers
-    ON Orders.Customer_ID = Customers.Customer_ID
-INNER JOIN Products
-    ON Orders.Product_ID = Products.Product_ID;
-SELECT
-    Customers.Customer_Name,
-    Orders.Order_ID
-FROM Customers
-LEFT JOIN Orders
-    ON Customers.Customer_ID = Orders.Customer_ID;
-SELECT
-    Products.Product_Name,
-    Orders.Order_ID
-FROM Orders
-RIGHT JOIN Products
-    ON Orders.Product_ID = Products.Product_ID;
-SELECT
-    Customers.Customer_Name,
-    SUM(Orders.Quantity * Products.Price) AS Total_Sales
-FROM Customers
-INNER JOIN Orders
-    ON Customers.Customer_ID = Orders.Customer_ID
-INNER JOIN Products
-    ON Orders.Product_ID = Products.Product_ID
-GROUP BY
-    Customers.Customer_ID,
-    Customers.Customer_Name;
-SELECT
-    Customers.Customer_Name,
-    SUM(Orders.Quantity) AS Total_Quantity
-FROM Customers
-INNER JOIN Orders
-    ON Customers.Customer_ID = Orders.Customer_ID
-GROUP BY
-    Customers.Customer_ID,
-    Customers.Customer_Name;
-SELECT
-    Orders.Order_ID,
-    Products.Product_Name,
-    (Orders.Quantity * Products.Price) AS Total_Amount
-FROM Orders
-INNER JOIN Products
-    ON Orders.Product_ID = Products.Product_ID
-ORDER BY Total_Amount DESC
+GROUP BY P_ID
+HAVING SUM(Q)>1;
+
+SELECT C.C_ID,C.C_N,O.O_ID,O.Q
+FROM Customers C
+INNER JOIN Orders O
+ON C.C_ID=O.C_ID;
+
+SELECT P.P_N,P.Price,O.O_ID,O.Q
+FROM Products P
+INNER JOIN Orders O
+ON P.P_ID=O.P_ID;
+
+SELECT O.O_ID,C.C_N,P.P_N,P.Price,O.Q
+FROM Orders O
+INNER JOIN Customers C
+ON O.C_ID=C.C_ID
+INNER JOIN Products P
+ON O.P_ID=P.P_ID;
+
+SELECT O.O_ID,C.C_N,P.P_N,O.Q,P.Price,
+(O.Q*P.Price) AS A_Total
+FROM Orders O
+INNER JOIN Customers C
+ON O.C_ID=C.C_ID
+INNER JOIN Products P
+ON O.P_ID=P.P_ID;
+
+SELECT C.C_N,O.O_ID
+FROM Customers C
+LEFT JOIN Orders O
+ON C.C_ID=O.C_ID;
+
+SELECT P.P_N,O.O_ID
+FROM Orders O
+RIGHT JOIN Products P
+ON O.P_ID=P.P_ID;
+
+SELECT C.C_N,
+SUM(O.Q*P.Price) AS C_Total
+FROM Customers C
+INNER JOIN Orders O
+ON C.C_ID=O.C_ID
+INNER JOIN Products P
+ON O.P_ID=P.P_ID
+GROUP BY C.C_ID,C.C_N;
+
+SELECT C.C_N,
+SUM(O.Q) AS Q_Total
+FROM Customers C
+INNER JOIN Orders O
+ON C.C_ID=O.C_ID
+GROUP BY C.C_ID,C.C_N;
+
+SELECT O.O_ID,P.P_N,
+(O.Q*P.Price) AS A_Total
+FROM Orders O
+INNER JOIN Products P
+ON O.P_ID=P.P_ID
+ORDER BY A_Total DESC
 LIMIT 1;
-SELECT
-    Customers.Customer_Name,
-    Customers.City,
-    Products.Product_Name,
-    Orders.Quantity,
-    Products.Price,
-    (Orders.Quantity * Products.Price) AS Total_Amount
-FROM Orders
-INNER JOIN Customers
-    ON Orders.Customer_ID = Customers.Customer_ID
-INNER JOIN Products
-    ON Orders.Product_ID = Products.Product_ID
-ORDER BY Total_Amount DESC;
-SELECT
-    SUM(Orders.Quantity * Products.Price) AS Total_Sales
-FROM Orders
-INNER JOIN Products
-    ON Orders.Product_ID = Products.Product_ID;
-SELECT
-    Products.Product_Name,
-    SUM(Orders.Quantity) AS Total_Quantity,
-    SUM(Orders.Quantity * Products.Price) AS Total_Sales
-FROM Orders
-INNER JOIN Products
-    ON Orders.Product_ID = Products.Product_ID
-GROUP BY
-    Products.Product_ID,
-    Products.Product_Name;
-SELECT
-    Products.Product_Name,
-    SUM(Orders.Quantity) AS Total_Quantity
-FROM Orders
-INNER JOIN Products
-    ON Orders.Product_ID = Products.Product_ID
-GROUP BY
-    Products.Product_ID,
-    Products.Product_Name
-ORDER BY Total_Quantity DESC
+
+SELECT C.C_N,C.City,P.P_N,O.Q,P.Price,
+(O.Q*P.Price) AS A_Total
+FROM Orders O
+INNER JOIN Customers C
+ON O.C_ID=C.C_ID
+INNER JOIN Products P
+ON O.P_ID=P.P_ID
+ORDER BY A_Total DESC;
+
+SELECT SUM(O.Q*P.Price) AS S_Total
+FROM Orders O
+INNER JOIN Products P
+ON O.P_ID=P.P_ID;
+
+SELECT P.P_N,
+SUM(O.Q) AS Q_Total,
+SUM(O.Q*P.Price) AS P_Total
+FROM Orders O
+INNER JOIN Products P
+ON O.P_ID=P.P_ID
+GROUP BY P.P_ID,P.P_N;
+
+SELECT P.P_N,
+SUM(O.Q) AS Q_Total
+FROM Orders O
+INNER JOIN Products P
+ON O.P_ID=P.P_ID
+GROUP BY P.P_ID,P.P_N
+ORDER BY Q_Total DESC
 LIMIT 1;
-SELECT
-    Customers.Customer_Name,
-    SUM(Orders.Quantity * Products.Price) AS Total_Sales
-FROM Customers
-INNER JOIN Orders
-    ON Customers.Customer_ID = Orders.Customer_ID
-INNER JOIN Products
-    ON Orders.Product_ID = Products.Product_ID
-GROUP BY
-    Customers.Customer_ID,
-    Customers.Customer_Name
-ORDER BY Total_Sales DESC
+
+SELECT C.C_N,
+SUM(O.Q*P.Price) AS C_Total
+FROM Customers C
+INNER JOIN Orders O
+ON C.C_ID=O.C_ID
+INNER JOIN Products P
+ON O.P_ID=P.P_ID
+GROUP BY C.C_ID,C.C_N
+ORDER BY C_Total DESC
 LIMIT 1;
-SELECT
-    Customers.City,
-    SUM(Orders.Quantity * Products.Price) AS Total_Sales
-FROM Customers
-INNER JOIN Orders
-    ON Customers.Customer_ID = Orders.Customer_ID
-INNER JOIN Products
-    ON Orders.Product_ID = Products.Product_ID
-GROUP BY Customers.City
-ORDER BY Total_Sales DESC;
-SELECT
-    AVG(Order_Total) AS Average_Order_Value
-FROM (
-    SELECT
-        Orders.Order_ID,
-        SUM(Orders.Quantity * Products.Price) AS Order_Total
-    FROM Orders
-    INNER JOIN Products
-        ON Orders.Product_ID = Products.Product_ID
-    GROUP BY Orders.Order_ID
-) AS Order_Summary;
+
+SELECT C.City,
+SUM(O.Q*P.Price) AS S_Total
+FROM Customers C
+INNER JOIN Orders O
+ON C.C_ID=O.C_ID
+INNER JOIN Products P
+ON O.P_ID=P.P_ID
+GROUP BY C.City
+ORDER BY S_Total DESC;
+
+SELECT AVG(T.Total) AS O_Avg
+FROM(SELECT O.O_ID,
+    SUM(O.Q*P.Price) AS Total
+    FROM Orders O
+    INNER JOIN Products P
+    ON O.P_ID=P.P_ID
+    GROUP BY O.O_ID) AS T;
